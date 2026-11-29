@@ -1,0 +1,4 @@
+data/
+trailers_*.csv
+__pycache__/
+.env
