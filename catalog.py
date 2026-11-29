@@ -4,8 +4,7 @@ TMDb verifies the movie exists and marks which YouTube trailers are official.
 YouTube (optional) confirms the video is still live and adds channel/views.
 
 Usage (PowerShell):
-  $env:TMDB_API_KEY = "..."        # required
-  $env:YOUTUBE_API_KEY = "..."     # optional
+  copy .env.example to .env and put your keys in it (TMDB_API_KEY required, YOUTUBE_API_KEY optional)
   python catalog.py 2023 2023      # every US theatrical release in 2023
   python catalog.py 2010 2024 2    # first 2 pages (40 movies) per year: quick test
   python catalog.py --ids mtgc.csv # seed from any file of IMDb ids (Trailers12k, ~12k older films)
@@ -18,6 +17,16 @@ import csv, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 TMDB = "https://api.themoviedb.org/3"
 YT = ["yt_status", "channel", "uploaded", "duration", "views", "likes"]
+
+
+def load_env(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")):
+    """Read KEY=value lines from .env; real environment variables win."""
+    if os.path.exists(path):
+        with open(path, encoding="utf-8-sig") as f:  # -sig: Notepad may add a BOM
+            for line in f:
+                k, sep, v = line.strip().partition("=")
+                if sep and not k.startswith("#"):
+                    os.environ.setdefault(k.strip(), v.strip().strip("\"'"))
 
 
 def get(url, params):
@@ -146,10 +155,19 @@ def selftest():
     assert r[0]["director"] == "D" and r[0]["cinematographer"] == "C" and r[0]["composer"] == ""
     assert imdb_ids('mid,action\ntt0347149,1\ntt12345678,0\ntt0347149,1\n{"x":"att1234567"} tt123') \
         == ["tt0347149", "tt12345678"]
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, ".env")
+        with open(p, "w", encoding="utf-8-sig") as f:
+            f.write('# comment\nCATALOG_T1 = "abc123"\nCATALOG_T2=x=y\nnot a pair\n')
+        os.environ["CATALOG_T2"] = "keep"
+        load_env(p)
+        assert os.environ.pop("CATALOG_T1") == "abc123" and os.environ.pop("CATALOG_T2") == "keep"
     print("self-check ok")
 
 
 if __name__ == "__main__":
+    load_env()
     if sys.argv[1:] == ["--test"]:
         selftest()
     elif sys.argv[1:2] == ["--ids"]:

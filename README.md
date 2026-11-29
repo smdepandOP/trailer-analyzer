@@ -23,10 +23,16 @@ Fan-made "concept trailers" and fake films are filtered out by starting from mov
 
 Needs Python 3.8+, no packages to install. Get a free [TMDb API key](https://www.themoviedb.org/settings/api); a [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) key is optional.
 
-```powershell
-setx TMDB_API_KEY "your-key"        # then open a new terminal
-setx YOUTUBE_API_KEY "your-key"     # optional
+Put your keys in a `.env` file next to `catalog.py` (it's gitignored, so it never gets committed):
 
+```powershell
+Copy-Item .env.example .env
+notepad .env                        # fill in TMDB_API_KEY (and optionally YOUTUBE_API_KEY), save
+```
+
+Real environment variables, if set, take priority over `.env`.
+
+```powershell
 python catalog.py 2023 2023         # every US theatrical release in 2023
 python catalog.py 2010 2024 2       # first 2 pages (40 movies) per year: quick test
 python catalog.py --ids mtgc.csv    # seed from any file containing IMDb ids
