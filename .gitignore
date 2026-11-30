@@ -3,3 +3,5 @@ trailers_*.csv
 __pycache__/
 .env
 shots_catalog.csv
+models/
+video_shots.csv
