@@ -7,7 +7,7 @@ Builds a verified catalog of **official Hollywood movie trailers** with their me
 Fan-made "concept trailers" and fake films are filtered out by starting from movies, not from YouTube search:
 
 1. **TMDb** (The Movie Database) confirms the movie exists (TMDb + IMDb IDs).
-2. TMDb lists that movie's YouTube videos and flags which are **official**. Only official Trailers/Teasers are kept.
+2. TMDb lists that movie's YouTube Trailers/Teasers and flags which are **official**. All are kept with an `official` column: older films rarely carry the flag (in a 50-film test, 26 films had trailers but none flagged), so filter on `official` and `channel` when it matters. Note that re-release/restoration trailers can be official too; use `video_name` and `uploaded` to separate them from original marketing.
 3. **YouTube Data API** (optional) confirms the video is still live and adds channel, upload date, duration, views and likes.
 
 ## Output
@@ -16,7 +16,7 @@ Fan-made "concept trailers" and fake films are filtered out by starting from mov
 
 | Movie | Crew & cast | Trailer |
 |---|---|---|
-| tmdb_id, imdb_id, title, release_date, runtime | director, cinematographer, composer | video_type, video_name, youtube_id, url |
+| tmdb_id, imdb_id, title, release_date, runtime | director, cinematographer, composer | video_type, video_name, official, youtube_id, url |
 | genres, studios, budget, revenue, poster, overview | top 5 cast | yt_status, channel, uploaded, duration, views, likes *(with YouTube key)* |
 
 ## Usage

@@ -46,7 +46,7 @@ def names(items, n=None):
 
 
 def rows(m):
-    """One row per official YouTube trailer/teaser of a TMDb movie (details + videos + credits)."""
+    """One row per YouTube trailer/teaser of a TMDb movie (details + videos + credits)."""
     crew = lambda job: names([c for c in m["credits"]["crew"] if c["job"] == job])
     base = {
         "tmdb_id": m["id"], "imdb_id": m.get("imdb_id") or "", "title": m["title"],
@@ -61,8 +61,10 @@ def rows(m):
         "overview": m.get("overview", ""),
     }
     for v in m["videos"]["results"]:
-        if v["site"] == "YouTube" and v["official"] and v["type"] in ("Trailer", "Teaser"):
-            yield {**base, "video_type": v["type"], "video_name": v["name"], "youtube_id": v["key"],
+        # unofficial kept: older films rarely get TMDb's official flag; filter on the column instead
+        if v["site"] == "YouTube" and v["type"] in ("Trailer", "Teaser"):
+            yield {**base, "video_type": v["type"], "video_name": v["name"], "official": v["official"],
+                   "youtube_id": v["key"],
                    "url": "https://www.youtube.com/watch?v=" + v["key"]}
 
 
@@ -132,7 +134,7 @@ def write(out, path):
     yt_key = os.environ.get("YOUTUBE_API_KEY")
     if yt_key:
         add_youtube(out, yt_key)
-    with open(path, "w", newline="", encoding="utf-8") as f:
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:  # BOM so Excel shows accents
         w = csv.DictWriter(f, [k for k in out[0] if k not in YT] + (YT if yt_key else []), restval="")
         w.writeheader()
         w.writerows(out)
@@ -150,7 +152,7 @@ def selftest():
              {"site": "YouTube", "official": True, "type": "Featurette", "name": "BTS", "key": "bts"},
              {"site": "Vimeo", "official": True, "type": "Trailer", "name": "T", "key": "vim"}]}}
     r = list(rows(m))
-    assert [x["youtube_id"] for x in r] == ["abc"], r
+    assert [(x["youtube_id"], x["official"]) for x in r] == [("abc", True), ("fan", False)], r
     assert r[0]["genres"] == "Drama; Thriller" and r[0]["cast"] == "A0; A1; A2; A3; A4"
     assert r[0]["director"] == "D" and r[0]["cinematographer"] == "C" and r[0]["composer"] == ""
     assert imdb_ids('mid,action\ntt0347149,1\ntt12345678,0\ntt0347149,1\n{"x":"att1234567"} tt123') \
