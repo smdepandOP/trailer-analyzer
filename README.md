@@ -51,8 +51,8 @@ python catalog.py --test            # offline self-check
 
 ## Roadmap
 
-1. **Catalog** official trailers + metadata *(this repo)*
-2. Metadata analysis: trailer length, release timing, crew networks, genre trends
+1. **Catalog** official trailers + metadata: `catalog.py`
+2. **Metadata analysis**: trailer length, release timing, crew networks, genre trends: `analyze.py` (needs `pandas`). Results for the Trailers12k catalog (17,762 trailers, 10,372 films): [analysis_trailers_mtgc.md](analysis_trailers_mtgc.md)
 3. Shot-level analysis: scale, angle, movement, lighting, music vs. emotional beat, always against a neutral-scene baseline
 4. Extend to full films, music videos and posters
 
