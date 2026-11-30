@@ -53,7 +53,10 @@ python catalog.py --test            # offline self-check
 
 1. **Catalog** official trailers + metadata: `catalog.py`
 2. **Metadata analysis**: trailer length, release timing, crew networks, genre trends: `analyze.py` (needs `pandas`). Results for the Trailers12k catalog (17,762 trailers, 10,372 films): [analysis_trailers_mtgc.md](analysis_trailers_mtgc.md)
-3. Shot-level analysis: scale, angle, movement, lighting, music vs. emotional beat, always against a neutral-scene baseline
+3. **Shot-level analysis**
+   - 3a *(done)*: shot scale + camera movement from [MovieShots](https://movienet.github.io/projects/eccv20shot.html) labels (non-commercial), joined by IMDb ID: `shots.py` (needs `pandas`). Download `v1_full_trailer.json` and `v2_full_trailer.json` from its Drive folder into `data/movieshots/`, then `python shots.py data/movieshots trailers_*.csv`. Writes `shots_catalog.csv` with a `needs_analysis` flag for trailers that have no labels. Results: [analysis_shots.md](analysis_shots.md)
+   - 3b: analyze the `needs_analysis` trailers ourselves (scale, angle, movement, lighting, music)
+   - 3c: emotional beat vs. camera grammar on full scenes, always against a neutral-scene baseline
 4. Extend to full films, music videos and posters
 
 ## Data terms
