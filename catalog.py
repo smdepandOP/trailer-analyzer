@@ -38,6 +38,8 @@ def get(url, params):
             if e.code != 429 and e.code < 500:
                 raise
             time.sleep(2 ** attempt)  # rate limited or server hiccup
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            time.sleep(2 ** attempt)  # network blip
     raise RuntimeError(f"gave up after retries: {url}")  # url only: never print the key
 
 
@@ -115,15 +117,22 @@ def from_ids(path):
     key = os.environ["TMDB_API_KEY"]
     with open(path, encoding="utf-8", errors="ignore") as f:
         ids = imdb_ids(f.read())
-    out, missing = {}, 0
+    out, missing, failed = {}, 0, []
     for i, tt in enumerate(ids, 1):
-        found = get(f"{TMDB}/find/{tt}", {"api_key": key, "external_source": "imdb_id"})["movie_results"]
-        if found:
-            add_movie(out, key, found[0]["id"])
-        else:
-            missing += 1
+        try:
+            found = get(f"{TMDB}/find/{tt}", {"api_key": key, "external_source": "imdb_id"})["movie_results"]
+            if found:
+                add_movie(out, key, found[0]["id"])
+            else:
+                missing += 1
+        except (urllib.error.URLError, RuntimeError, KeyError) as e:  # one bad film must not kill a long run
+            failed.append(tt)
+            print(f"{tt} failed: {e}", file=sys.stderr)
         if i % 100 == 0 or i == len(ids):
-            print(f"{i}/{len(ids)} ids: {len(out)} trailers, {missing} not on TMDb", file=sys.stderr)
+            print(f"{i}/{len(ids)} ids: {len(out)} trailers, {missing} not on TMDb, {len(failed)} failed",
+                  file=sys.stderr)
+    if failed:
+        print("failed ids (re-run with a file of these):", " ".join(failed), file=sys.stderr)
     write(out, f"trailers_{os.path.splitext(os.path.basename(path))[0]}.csv")
 
 
@@ -133,7 +142,10 @@ def write(out, path):
         sys.exit("no trailers found")
     yt_key = os.environ.get("YOUTUBE_API_KEY")
     if yt_key:
-        add_youtube(out, yt_key)
+        try:
+            add_youtube(out, yt_key)
+        except (urllib.error.URLError, RuntimeError, KeyError) as e:  # still save the TMDb data
+            print(f"YouTube step failed, writing without it: {e}", file=sys.stderr)
     with open(path, "w", newline="", encoding="utf-8-sig") as f:  # BOM so Excel shows accents
         w = csv.DictWriter(f, [k for k in out[0] if k not in YT] + (YT if yt_key else []), restval="")
         w.writeheader()
